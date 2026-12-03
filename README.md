@@ -286,6 +286,18 @@ ACCOUNT FOUND: [smbnt] Host: 192.168.56.102
 User: msfadmin Password: msfadmin [SUCCESS (ADMIN$ - Access Allowed)]
 ```
 
+### Validação de acesso via smbclient
+
+Para confirmar manualmente o acesso, foi utilizado o `smbclient`, testando primeiro uma senha incorreta propositalmente e, em seguida, a credencial correta:
+
+```bash
+smbclient -L //192.168.56.102/ -U msfadmin
+```
+
+![Validação do acesso SMB com smbclient](images/14-smbclient-validacao-acesso-smb.png)
+
+A primeira tentativa (senha incorreta) retornou `NT_STATUS_LOGON_FAILURE`, confirmando que o servidor rejeita credenciais inválidas. A segunda tentativa, já com a senha correta (`msfadmin`), teve sucesso e retornou a listagem completa de compartilhamentos — incluindo um compartilhamento de diretório pessoal (`msfadmin — Home Directories`) que não era visível durante a enumeração anônima, só aparecendo após autenticação válida.
+
 ### Conclusão do cenário
 
 A credencial `msfadmin:msfadmin` — a mesma já identificada no cenário de FTP — também é válida para o serviço SMB, com acesso confirmado ao compartilhamento administrativo `ADMIN$`. Isso evidencia um risco adicional: **reutilização de senha entre serviços diferentes**, que permite que o comprometimento de uma única credencial dê acesso a múltiplos pontos do sistema. Combinado à sessão nula habilitada e ao compartilhamento `tmp` acessível sem autenticação, o ambiente apresentou múltiplas falhas de configuração exploráveis em cadeia.
@@ -344,7 +356,8 @@ medusa-bruteforce-lab/
 │   ├── 10-enum4linux-usuarios-smb.png
 │   ├── 11-enum4linux-compartilhamentos-smb.png
 │   ├── 12-criacao-wordlists-smb.png
-│   └── 13-medusa-smb-password-spraying.png
+│   ├── 13-medusa-smb-password-spraying.png
+│   └── 14-smbclient-validacao-acesso-smb.png
 └── scripts/
     ├── scan-nmap.txt
     ├── enum4_output.txt
